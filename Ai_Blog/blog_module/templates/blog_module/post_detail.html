@@ -1,0 +1,117 @@
+<!-- templates/blog_module/post_detail.html -->
+{% extends 'shared/index.html' %}
+{% load static %}
+
+{% block title %}{{ post.title }} - AI Blog{% endblock %}
+
+
+{% block blog_content %}
+<div class="detail-wrapper">
+
+  <!-- Left Column: Post Content -->
+  <div class="detail-left">
+    {% include 'shared/components/post_card.html' with post=post show_read_more=False %}
+  </div>
+
+  <!-- Right Column: Comments Section -->
+  <div class="detail-right">
+    <div class="comments-box">
+
+      <!-- Comments Header -->
+      <h3 class="comments-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8
+                   a9.77 9.77 0 01-4-.84L3 20l1.09-3.27A7.93 7.93 0 013
+                   12C3 7.582 7.03 4 12 4s9 3.582 9 8z"/>
+        </svg>
+        Comments <span class="comment-count-badge" id="comment-count-badge">{{ comments.count }}</span>
+      </h3>
+
+      <!-- Comment Form (Authenticated Users Only) -->
+      {% if user.is_authenticated %}
+      <form id="comment-form" class="comment-form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="parent_id" id="parent-id" value="">
+
+        <!-- Reply Indicator -->
+        <div id="reply-indicator" class="reply-indicator" style="display:none;">
+          Replying to <span id="reply-to-name"></span>
+          <button type="button" id="cancel-reply" class="cancel-reply">✕</button>
+        </div>
+
+        <!-- Comment Textarea -->
+        <textarea name="content" id="comment-content" class="comment-textarea"
+                  placeholder="Write a comment..." rows="3" required></textarea>
+
+        <!-- Submit Button -->
+        <button type="submit" class="comment-submit-btn">Post Comment</button>
+      </form>
+      {% else %}
+      <!-- Login Prompt -->
+      <p class="login-prompt">
+        <a href="{% url 'login' %}">Log in</a> to leave a comment.
+      </p>
+      {% endif %}
+
+      <!-- Comments List -->
+      <div class="comments-list" id="comments-list">
+        {% for comment in comments %}
+          {% if not comment.parent %}
+          <div class="comment-item" id="comment-{{ comment.id }}">
+
+            <!-- Comment Header -->
+            <div class="comment-header">
+              <div class="comment-avatar">
+                {% if comment.author.profile.avatar %}
+                  <img src="{{ comment.author.profile.avatar.url }}" alt="{{ comment.author.username }}">
+                {% else %}
+                  <div class="avatar-placeholder">{{ comment.author.username|first|upper }}</div>
+                {% endif %}
+              </div>
+              <div class="comment-meta">
+                <span class="comment-author">{{ comment.author.username }}</span>
+                <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+              </div>
+            </div>
+
+            <!-- Comment Body -->
+            <p class="comment-body">{{ comment.content }}</p>
+
+            <!-- Replies (Nested Comments) -->
+            {% if comment.replies.all %}
+            <div class="replies-list">
+              {% for reply in comment.replies.all %}
+              <div class="comment-item reply-item" id="comment-{{ reply.id }}">
+                <div class="comment-header">
+                  <div class="comment-avatar">
+                    {% if reply.author.profile.avatar %}
+                      <img src="{{ reply.author.profile.avatar.url }}" alt="{{ reply.author.username }}">
+                    {% else %}
+                      <div class="avatar-placeholder">{{ reply.author.username|first|upper }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="comment-meta">
+                    <span class="comment-author">{{ reply.author.username }}</span>
+                    <span class="comment-time">{{ reply.created_at|timesince }} ago</span>
+                  </div>
+                </div>
+                <p class="comment-body">{{ reply.content }}</p>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+          </div>
+          {% endif %}
+        {% empty %}
+          <p class="no-comments" id="no-comments-msg">No comments yet. Be the first!</p>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
