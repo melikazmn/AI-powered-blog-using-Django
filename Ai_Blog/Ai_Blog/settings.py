@@ -136,6 +136,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Redirect after login/logout
 LOGIN_REDIRECT_URL = 'blog:post_list'
-LOGOUT_REDIRECT_URL = 'account:login'
-LOGIN_URL = 'account:login'
+LOGOUT_REDIRECT_URL = 'account:login_page'
+LOGIN_URL = 'account:login_page'
 

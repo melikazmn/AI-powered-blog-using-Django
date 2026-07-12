@@ -60,7 +60,7 @@ class LoginView(View):
                 is_password_correct = user.check_password(user_password)
                 if is_password_correct:
                     login(request, user)
-                    return redirect(reverse('post_list'))
+                    return redirect(reverse('blog:post_list'))
                 else:
                     login_form.add_error('email', 'email or password is wrong')
 

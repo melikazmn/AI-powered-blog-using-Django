@@ -438,7 +438,7 @@
 
 
 
-/* Like Button Styles */
+/* Like Button Styles - اصلاح شده */
 .like-btn {
     background: none;
     border: none;
@@ -462,13 +462,19 @@
 .like-icon {
     width: 24px;
     height: 24px;
-    color: #666;
-    transition: color 0.3s;
+    color: #8e8e8e;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    transition: all 0.3s;
 }
 
-.like-icon.liked {
-    color: #e74c3c;
-    fill: #e74c3c;
+/* وقتی دکمه لایک شده باشه */
+.like-btn.liked .like-icon {
+    color: #ef4444;
+    fill: #ef4444;
+    stroke: none;
+    animation: likeAnimation 0.4s ease;
 }
 
 @keyframes likeAnimation {
@@ -511,3 +517,305 @@
 }
 
 
+/* ══════════════════════════════════════════════════════════════
+   Post Detail Page - Two Column Layout
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Main Layout ── */
+.detail-wrapper {
+  display: flex;
+  gap: 24px;
+  width: 94%;          /* add this */
+  max-width: 1100px;
+  margin: 32px auto;
+  padding: 0 16px;
+  align-items: flex-start;
+}
+
+.detail-left {
+  flex: 1 1 55%;
+}
+
+.detail-right {
+  flex: 1 1 40%;
+  position: sticky;
+  top: 90px; /* فاصله از navbar */
+}
+
+/* ── Comments Box Container ── */
+.comments-box {
+  background: #fff;
+  border: 1px solid #dbdbdb;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+}
+
+/* ── Comments Title ── */
+.comments-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 20px;
+}
+
+.comments-title svg {
+  color: #7070d1;
+}
+
+.comment-count-badge {
+  background: #7070d1;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ── Comment Form ── */
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.reply-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f3e8ff;
+  border-left: 3px solid #7070d1;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: #7070d1;
+}
+
+.cancel-reply {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #7070d1;
+  font-size: 1rem;
+  margin-left: auto;
+  padding: 0;
+  transition: opacity 0.2s;
+}
+
+.cancel-reply:hover {
+  opacity: 0.7;
+}
+
+.comment-textarea {
+  width: 100%;
+  border: 1.5px solid #dbdbdb;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  resize: vertical;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.comment-textarea:focus {
+  outline: none;
+  border-color: #7070d1;
+}
+
+.comment-submit-btn {
+  align-self: flex-end;
+  background: #7070d1;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.comment-submit-btn:hover {
+  background: #5555b8;
+  transform: translateY(-1px);
+}
+
+.comment-submit-btn:active {
+  transform: scale(0.97);
+}
+
+.login-prompt {
+  text-align: center;
+  color: #8e8e8e;
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+
+.login-prompt a {
+  color: #7070d1;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-prompt a:hover {
+  text-decoration: underline;
+}
+
+/* ── Comments List ── */
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.comment-item {
+  border-radius: 10px;
+  padding: 12px;
+  background: #fafafa;
+  border: 1px solid #efefef;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.comment-avatar {
+  flex-shrink: 0;
+}
+
+.comment-avatar img,
+.avatar-placeholder {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  background: #7070d1;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.comment-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.comment-author {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #262626;
+}
+
+.comment-time {
+  font-size: 0.75rem;
+  color: #8e8e8e;
+}
+
+.reply-btn {
+  background: none;
+  border: 1px solid #7070d1;
+  color: #7070d1;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.reply-btn:hover {
+  background: #7070d1;
+  color: #fff;
+}
+
+.comment-body {
+  font-size: 0.9rem;
+  color: #262626;
+  margin: 0;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+
+/* ── Replies (Nested Comments) ── */
+.replies-list {
+  margin-top: 12px;
+  margin-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 12px;
+  border-left: 2px solid #d8b4fe;  /* بنفش‌تر از قبل */
+}
+
+.reply-item {
+  background: #faf5ff;
+  border: 1px solid #e9d5ff;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.reply-item .comment-avatar img,
+.reply-item .avatar-placeholder {
+  width: 28px;
+  height: 28px;
+  font-size: 0.78rem;
+}
+
+.reply-item .comment-author {
+  font-size: 0.85rem;
+}
+
+.reply-item .comment-body {
+  font-size: 0.85rem;
+}
+
+
+/* ── Responsive Design ── */
+@media (max-width: 768px) {
+  .detail-wrapper {
+    flex-direction: column;
+  }
+
+  .detail-right {
+    position: static;
+    width: 100%;
+  }
+
+  .replies-list {
+    margin-left: 12px;
+    padding-left: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-wrapper {
+    padding: 0 8px;
+  }
+
+  .comments-box {
+    padding: 16px;
+  }
+
+  .comment-item {
+    padding: 10px;
+  }
+
+  .replies-list {
+    margin-left: 8px;
+  }
+}

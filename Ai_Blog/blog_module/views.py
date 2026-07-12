@@ -19,7 +19,7 @@ class PostListView(LoginRequiredMixin, ListView):
     context_object_name = 'posts'
     ordering = ['-created_at']
     paginate_by = 10
-    login_url = 'account:login'
+    login_url = 'account:login_page'
 
     def get_queryset(self):
         queryset = super().get_queryset().prefetch_related('likes', 'tags', 'author')
@@ -32,6 +32,15 @@ class PostListView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['tags'] = Tag.objects.all()
         context['selected_tag'] = self.request.GET.get('tag')
+        # اضافه کردن لیست پست‌هایی که کاربر لایک کرده
+        if self.request.user.is_authenticated:
+            user_liked_posts = set(
+                Like.objects.filter(user=self.request.user)
+                    .values_list('post_id', flat=True)
+            )
+            context['user_liked_posts'] = user_liked_posts
+        else:
+            context['user_liked_posts'] = set()
         return context
 
 
@@ -40,12 +49,17 @@ class PostDetailView(LoginRequiredMixin, DetailView):
     model = Post
     template_name = 'blog_module/post_detail.html'
     context_object_name = 'post'
-    login_url = 'account:login'
+    login_url = 'account:login_page'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['comments'] = self.object.comments.filter(parent=None).order_by('-created_at')
         context['comment_form'] = CommentForm()
+        user_liked_posts = set(
+            Like.objects.filter(user=self.request.user)
+                .values_list('post_id', flat=True)
+        )
+        context['user_liked_posts'] = user_liked_posts
         return context
 
     def post(self, request, *args, **kwargs):
@@ -55,7 +69,8 @@ class PostDetailView(LoginRequiredMixin, DetailView):
         if comment_form.is_valid():
             comment = comment_form.save(commit=False)
             comment.post = self.object
-            comment.user = request.user
+            comment.author = request.user
+
 
             parent_id = request.POST.get('parent_id')
             if parent_id:
@@ -75,7 +90,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
     model = Post
     form_class = PostForm
     template_name = 'blog_module/post_form.html'
-    login_url = 'account:login'
+    login_url = 'account:login_page'
 
     def form_valid(self, form):
         form.instance.author = self.request.user
@@ -96,7 +111,7 @@ class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Post
     form_class = PostForm
     template_name = 'blog_module/post_form.html'
-    login_url = 'account:login'
+    login_url = 'account:login_page'
 
     def test_func(self):
         post = self.get_object()
@@ -104,7 +119,7 @@ class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
     def handle_no_permission(self):
         if not self.request.user.is_authenticated:
-            return redirect('account:login')
+            return redirect('account:login_page')
         messages.error(self.request, 'You can only edit your own posts.')
         return redirect('blog:post_detail', slug=self.get_object().slug)
 
@@ -125,7 +140,7 @@ class PostUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Post
     success_url = reverse_lazy('blog:post_list')
-    login_url = 'account:login'
+    login_url = 'account:login_page'
 
     def test_func(self):
         post = self.get_object()
@@ -133,7 +148,7 @@ class PostDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 
     def handle_no_permission(self):
         if not self.request.user.is_authenticated:
-            return redirect('account:login')
+            return redirect('account:login_page')
         messages.error(self.request, 'You can only delete your own posts.')
         return redirect('blog:post_detail', slug=self.get_object().slug)
 
