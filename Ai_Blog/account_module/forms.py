@@ -2,6 +2,8 @@ from django import forms
 from django.core import validators
 from django.core.exceptions import ValidationError
 
+from .models import User
+
 
 class RegisterForm(forms.Form):
     email = forms.EmailField(
@@ -78,5 +80,27 @@ class ResetPasswordForm(forms.Form):
         label='Confirm Password',
         widget=forms.PasswordInput()
     )
+
+
+class ProfileEditForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'avatar', 'about_user']
+        widgets = {
+            'first_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'First name'
+            }),
+            'last_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Last name'
+            }),
+            'about_user': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Tell us a bit about yourself...'
+            }),
+
+        }
 
 

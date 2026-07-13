@@ -1,4 +1,5 @@
 # blog_module/views.py
+from django.contrib.auth import logout
 from django.db.models import F
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -216,3 +217,4 @@ def add_comment(request, slug):
             'parent_id': parent.id if parent else None
         }
     })
+

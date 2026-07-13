@@ -1,0 +1,85 @@
+{% extends 'shared/index.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Post - AI Blog{% endblock %}
+
+{% block blog_content %}
+<div class="post-form-wrapper">
+    <div class="post-form-card">
+
+        <h1 class="post-form-title">{{ action }} Post</h1>
+
+        <form method="post" class="post-form" novalidate>
+            {% csrf_token %}
+
+            <!-- Title -->
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                <ul class="errorlist">
+                    {% for error in form.title.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <!-- Content -->
+            <div class="form-group">
+                <label for="{{ form.content.id_for_label }}">Content</label>
+                {{ form.content }}
+                {% if form.content.errors %}
+                <ul class="errorlist">
+                    {% for error in form.content.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+                <p class="field-note">✨ A summary will be generated automatically once your post is published.</p>
+            </div>
+
+            <!-- Tags: existing tags as checkboxes -->
+            {% if form.tags.field.queryset.exists %}
+            <div class="form-group">
+                <label>Tags</label>
+                <div class="tags-checkbox-group">
+                    {% for checkbox in form.tags %}
+                    <label class="tag-checkbox-label">
+                        {{ checkbox.tag }}
+                        <span>{{ checkbox.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.tags.errors %}
+                <ul class="errorlist">
+                    {% for error in form.tags.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Tags: free-text field for new tags -->
+            <div class="form-group">
+                <label for="{{ form.custom_tags.id_for_label }}">{{ form.custom_tags.label }}</label>
+                {{ form.custom_tags }}
+                <p class="field-note">{{ form.custom_tags.help_text }}</p>
+                {% if form.custom_tags.errors %}
+                <ul class="errorlist">
+                    {% for error in form.custom_tags.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <!-- Non-field errors -->
+            {% if form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="post-form-actions">
+                <a href="{% url 'blog:post_list' %}" class="btn-cancel">Cancel</a>
+                <button type="submit" class="btn-primary">{{ action }} Post</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
