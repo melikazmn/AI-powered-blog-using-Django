@@ -19,46 +19,52 @@
         <span class="post-time">{{ post.created_at|timesince }} ago</span>
     </div>
 
-    <!-- Post Content -->
-    <div class="post-content">
-        <h2 class="post-title">
-            <a href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
-        </h2>
 
-        <!-- AI Excerpt Box -->
-        {% if post.excerpt %}
-        <div class="ai-excerpt-box">
-            <span class="ai-excerpt-label">✨ AI Summary</span>
-            <p class="ai-excerpt-text">{{ post.excerpt }}</p>
-        </div>
-        {% endif %}
+       <!-- Post Content -->
+<div class="post-content">
+    <h2 class="post-title">
+        <a href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+    </h2>
 
-        <!-- Post Content (2 lines) -->
-        <p class="post-excerpt">
-            {{ post.content|striptags }}
-        </p>
-
-        <!-- Read More Button (only if content is longer than 2 lines) -->
-        {% if show_read_more %}
-            {% with content_length=post.content|striptags|length %}
-            {% if content_length > 150 %}
-            <a href="{% url 'blog:post_detail' post.slug %}" class="read-more">Read More →</a>
-            {% endif %}
-            {% endwith %}
-        {% endif %}
-
-        <!-- Tags -->
-        {% if post.tags.all %}
-        <div class="post-tags">
-            {% for tag in post.tags.all %}
-            <a href="?tag={{ tag.slug }}"
-               class="tag {% if selected_tag == tag.slug %}active{% endif %}">
-                {{ tag.name }}
-            </a>
-            {% endfor %}
-        </div>
-        {% endif %}
+    <!-- AI Excerpt Box -->
+    {% if post.excerpt %}
+    <div class="ai-excerpt-box" id="ai-excerpt-box-{{ post.slug }}">
+        <span class="ai-excerpt-label">✨ AI Summary</span>
+        <p class="ai-excerpt-text">{{ post.excerpt }}</p>
     </div>
+    {% elif show_summarize_button and user.is_authenticated %}
+    <button class="summarize-btn" data-url="{% url 'blog:summarize_post' slug=post.slug %}"
+            data-post-slug="{{ post.slug }}">
+        ✨ Summarize with AI
+    </button>
+    {% endif %}
+
+    <!-- Post Body: full text on detail page, clamped preview on feed -->
+    <p class="post-excerpt {% if show_read_more %}post-excerpt--clamped{% endif %}">
+        {{ post.content|striptags }}
+    </p>
+
+    <!-- Read More Button (only on feed, and only if content is longer than the clamp) -->
+    {% if show_read_more %}
+        {% with content_length=post.content|striptags|length %}
+        {% if content_length > 150 %}
+        <a href="{% url 'blog:post_detail' post.slug %}" class="read-more">Read More →</a>
+        {% endif %}
+        {% endwith %}
+    {% endif %}
+
+    <!-- Tags -->
+    {% if post.tags.all %}
+    <div class="post-tags">
+        {% for tag in post.tags.all %}
+        <a href="?tag={{ tag.slug }}"
+           class="tag {% if selected_tag == tag.slug %}active{% endif %}">
+            {{ tag.name }}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
 
     <!-- Post Footer: Like & Comment -->
     <div class="post-footer">

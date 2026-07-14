@@ -350,14 +350,21 @@
     font-size: 14px;
     color: #262626;
     line-height: 1.6;
-    margin: 0 0 12px 0;
+    margin: 10px 0;
+}
+
+.post-excerpt--clamped {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+.ai-excerpt-box,
+.summarize-btn {
+    margin: 10px 0 14px;
+}
 /* Read More Link */
 .read-more {
     display: inline-block;
@@ -1120,4 +1127,49 @@
 
 .profile-posts-section .profile-empty a:hover {
   text-decoration: underline;
+}
+
+
+/*///////////////////////////////////////////////*/
+.summarize-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px dashed #C4B5FD;
+    border-radius: 10px;
+    background: #FAFAFF;
+    color: #6D28D9;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 8px 0;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+}
+
+.summarize-btn:hover {
+    border-color: #8B5CF6;
+    background: linear-gradient(135deg, #F5F3FF 0%, #EEF2FF 100%);
+}
+
+.summarize-btn:active { transform: scale(0.98); }
+
+.summarize-btn:disabled {
+    cursor: default;
+    opacity: 0.75;
+    border-style: solid;
+    background: linear-gradient(90deg, #FAFAFF 0%, #F0EBFF 50%, #FAFAFF 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .summarize-btn:disabled { animation: none; }
+}
+
+.summarize-btn:focus-visible {
+    outline: 2px solid #8B5CF6;
+    outline-offset: 2px;
 }

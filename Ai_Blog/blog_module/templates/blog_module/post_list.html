@@ -26,7 +26,7 @@
     <!-- Posts Grid -->
     <div class="posts-grid">
         {% for post in posts %}
-         {% include 'shared/components/post_card.html' with post=post show_read_more=True selected_tag=request.GET.tag %}
+         {% include 'shared/components/post_card.html' with post=post show_read_more=True show_summarize_button=True selected_tag=request.GET.tag %}
         {% empty %}
         <p class="no-posts">No posts found.</p>
         {% endfor %}

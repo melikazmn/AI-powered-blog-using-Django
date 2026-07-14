@@ -76,3 +76,50 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+
+document.addEventListener('click', async function (e) {
+  if (!e.target.classList.contains('summarize-btn')) return;
+
+  const btn = e.target;
+  const url = btn.dataset.url;
+  const slug = btn.dataset.postSlug;
+
+  btn.disabled = true;
+  btn.innerHTML = `<span>⏳</span> در حال خلاصه‌سازی...`;
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': getCookie('csrftoken') },
+    });
+    if (!res.ok) throw new Error('failed');
+
+    const data = await res.json();
+
+    const box = document.createElement('div');
+    box.className = 'ai-excerpt-box';
+    box.id = `ai-excerpt-box-${slug}`;
+    box.innerHTML =
+      `<span class="ai-excerpt-label">✨ AI Summary</span>` +
+      `<p class="ai-excerpt-text">${escapeHtml(data.excerpt)}</p>`;
+
+    btn.replaceWith(box);
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = '✨ Summarize with AI';
+    alert('خطا در تولید خلاصه');
+  }
+});
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}

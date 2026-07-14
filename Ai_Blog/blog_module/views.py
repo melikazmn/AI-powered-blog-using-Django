@@ -11,6 +11,8 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from django.urls import reverse_lazy
 from .models import Post, Comment, Tag, Like
 from .forms import PostForm, CommentForm
+from openai import OpenAI
+from django.conf import settings
 
 
 # لیست پست‌ها (Homepage) - نیاز به login
@@ -218,3 +220,40 @@ def add_comment(request, slug):
         }
     })
 
+
+
+@login_required
+@require_POST
+def summarize_post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+
+    if post.excerpt:
+        return JsonResponse({'excerpt': post.excerpt, 'cached': True})
+
+    client = OpenAI(api_key=settings.OPENAI_API_KEY)
+    source_text = post.content[:12000]
+
+    try:
+        response = client.chat.completions.create(
+            model="gpt-5.4-mini",
+            max_tokens=200,
+            messages=[
+                {
+                    "role": "user",
+                    "content": (
+                        "Summarize the following blog post in 2-3 concise sentences, "
+                        "under 400 characters total. Write in the same language as the "
+                        "post. No preamble — output only the summary itself.\n\n"
+                        f"Title: {post.title}\n\n{source_text}"
+                    )
+                }
+            ]
+        )
+        excerpt_text = response.choices[0].message.content.strip()[:500]
+    except Exception:
+        return JsonResponse({'error': 'خطا در تولید خلاصه، لطفا دوباره تلاش کنید'}, status=502)
+
+    post.excerpt = excerpt_text
+    post.save(update_fields=['excerpt'])
+
+    return JsonResponse({'excerpt': excerpt_text, 'cached': False})
